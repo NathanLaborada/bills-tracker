@@ -1,0 +1,3 @@
+# Exported backups hold your real bills: never publish them.
+*backup*.json
+.claude/settings.local.json
