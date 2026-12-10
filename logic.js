@@ -25,9 +25,12 @@ export function dueDate(bill, ym) {
 const peso = new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP' });
 export const money = (centavos) => peso.format(centavos / 100);
 
-/** "1,234.5" → 123450. Returns null for anything that isn't a positive amount with at most 2 decimals. */
+/** "1,234.5" → 123450. Returns null for anything that isn't a positive amount with at most 2 decimals.
+ *  Commas count only as thousands separators, so "12,50" (a decimal comma) is rejected, not read as 1,250. */
 export function parseMoney(text) {
-  const t = String(text).replace(/[,\s₱]/g, '');
+  const s = String(text).replace(/[\s₱]/g, '');
+  if (s.includes(',') && !/^\d{1,3}(,\d{3})+(\.\d*)?$/.test(s)) return null;
+  const t = s.replace(/,/g, '');
   if (!/^\d+(\.\d{1,2})?$/.test(t)) return null;
   const [whole, frac = ''] = t.split('.');
   const c = Number(whole) * 100 + Number(frac.padEnd(2, '0'));
@@ -66,7 +69,8 @@ export function earlierUnpaid(data, ym) {
 
 const isCentavos = (n) => Number.isInteger(n) && n > 0 && n <= 1e11;
 const isMonth = (s) => typeof s === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(s);
-const isDate = (s) => typeof s === 'string' && /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(s);
+const isDate = (s) => typeof s === 'string' && /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(s)
+  && dueDate({ dueDay: 31 }, s.slice(0, 7)) >= s; // no Feb 30 or Apr 31
 
 /** Keeps every valid record and drops the rest. Throws if it isn't bills data at all. */
 export function validateData(raw) {

@@ -1,6 +1,6 @@
 // Offline: every file is cached on install and served from the cache first.
 // After changing ANY file, bump VERSION so phones download the new version on their next open.
-const VERSION = 'bills-v1';
+const VERSION = 'bills-v2';
 const FILES = [
   './', 'index.html', 'style.css', 'app.js', 'logic.js', 'manifest.webmanifest',
   'icon-180.png', 'icon-192.png', 'icon-512.png',
